@@ -1,7 +1,7 @@
 from .const import DOMAIN
 from .coordinator import AirmeeDataUpdateCoordinator
 
-PLATFORMS = ["sensor"]
+PLATFORMS = ["device_tracker", "sensor"]
 
 
 async def async_setup_entry(hass, entry):
