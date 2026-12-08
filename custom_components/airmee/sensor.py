@@ -5,20 +5,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.helpers.entity import DeviceInfo
 
 from .const import DOMAIN
-
-
-def _find_next_package(deliveries):
-    if not deliveries or not isinstance(deliveries, list):
-        return None
-    now_ts = int(datetime.now(tz=timezone.utc).timestamp())
-    valid = [
-        d
-        for d in deliveries
-        if d.get("dropoff_eta") and int(d["dropoff_eta"]) >= now_ts
-    ]
-    if not valid:
-        return None
-    return min(valid, key=lambda d: int(d["dropoff_eta"]))
+from .coordinator import find_next_package
 
 
 class NextPackageSensor(CoordinatorEntity, SensorEntity):
@@ -32,8 +19,7 @@ class NextPackageSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def native_value(self):
-        deliveries = self.coordinator.data
-        next_pkg = _find_next_package(deliveries)
+        next_pkg = find_next_package(self.coordinator.data.deliveries)
         if not next_pkg:
             return None
         eta = int(next_pkg.get("dropoff_eta"))
@@ -41,8 +27,7 @@ class NextPackageSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self):
-        deliveries = self.coordinator.data
-        next_pkg = _find_next_package(deliveries)
+        next_pkg = find_next_package(self.coordinator.data.deliveries)
         if not next_pkg:
             return {}
         return {
@@ -75,10 +60,7 @@ class PackageCountSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def native_value(self):
-        data = self.coordinator.data
-        if not data or not isinstance(data, list):
-            return 0
-        return len(data)
+        return len(self.coordinator.data.deliveries)
 
     @property
     def device_info(self) -> DeviceInfo:
